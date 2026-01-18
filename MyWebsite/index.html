@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Trainer Portfolio</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500&family=Syne:wght@400;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* --- 1. 变量与重置 --- */
+        :root {
+            --bg-color: #e8e8e3;
+            --text-main: #1a1a1a;
+            --text-sub: #7a7a7a;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            font-family: 'Manrope', "PingFang SC", "Microsoft YaHei", sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* --- 2. 布局系统 --- */
+        .wrapper {
+            display: grid;
+            grid-template-columns: 350px 1fr;
+            min-height: 100vh;
+        }
+
+        /* --- 3. 左侧固定栏 --- */
+        .sidebar {
+            position: fixed; top: 0; left: 0; width: 350px; height: 100vh;
+            padding: 4rem 3rem; display: flex; flex-direction: column; justify-content: space-between;
+            z-index: 10; border-right: 1px solid rgba(0,0,0,0.05);
+        }
+        .brand { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 1.5rem; letter-spacing: -0.5px; }
+        .role-desc { font-size: 0.9rem; color: var(--text-sub); line-height: 1.6; margin-top: auto; margin-bottom: 2rem; }
+        .social-links a { display: block; font-size: 0.85rem; text-decoration: none; color: var(--text-main); margin-bottom: 0.5rem; }
+
+        /* --- 4. 右侧内容区 --- */
+        .content { grid-column: 2; padding: 8rem 10% 10rem 10%; }
+        
+        .project-item { 
+            margin-bottom: 6rem; 
+            position: relative; 
+        }
+        
+        .project-number {
+            font-family: 'Syne', sans-serif; font-size: 8rem; color: white;
+            text-shadow: -1px -1px 0 #ccc, 1px -1px 0 #ccc;
+            position: absolute; top: -4rem; left: -3rem; z-index: 2; opacity: 0.5;
+        }
+
+        .img-container { width: 100%; height: 60vh; overflow: hidden; background: #d1d1d1; position: relative; }
+        .project-img { width: 100%; height: 100%; object-fit: cover; } 
+
+        .project-info { margin-top: 2rem; display: flex; justify-content: space-between; align-items: flex-start; }
+        .project-title { font-family: 'Syne', sans-serif; font-size: 3rem; font-weight: 700; line-height: 1.2; }
+        .project-tags { font-size: 0.9rem; color: var(--text-sub); text-align: right; line-height: 1.8; }
+
+        /* --- 5. 弹窗样式 --- */
+        .modal-overlay {
+            display: none; /* 默认隐藏 */
+            position: fixed;
+            z-index: 99999 !important; /* 最高层级 */
+            left: 0; top: 0;
+            width: 100%; height: 100%;
+            background-color: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(8px);
+            align-items: center; justify-content: center;
+        }
+        .modal-content {
+            background-color: #fcfcfc; padding: 3rem; width: 90%; max-width: 600px;
+            position: relative; border-radius: 8px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.2);
+        }
+        
+        .close-btn { position: absolute; top: 1rem; right: 1.5rem; font-size: 2rem; cursor: pointer; }
+        
+        /* 响应式 */
+        @media (max-width: 768px) {
+            .wrapper { grid-template-columns: 1fr; }
+            .sidebar { position: relative; width: 100%; height: auto; padding: 2rem; }
+            .content { padding: 2rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="wrapper">
+        <aside class="sidebar">
+            <div class="brand">Yu.Profile</div>
+            
+            <div class="role-desc">
+                <p style="font-weight: 600; font-size: 1.1rem; color: var(--text-main); margin-bottom: 1.5rem;">
+                    资深人工智能训练师<br>& 数据策略专家
+                </p>
+                <p style="opacity: 0.75; font-size: 0.95rem; line-height: 2; text-align: justify;">
+                    致力于为 AI 在“艺术画质”与“情感表达”领域建立核心评估标准。
+                </p>
+                <br>
+                <p style="opacity: 0.5; font-size: 0.85rem; margin-top: 2rem;">现居 杭州</p>
+            </div>
+
+            <nav class="social-links">
+                <a href="#">联系邮箱 805094989@qq.com</a>
+                <a href="#">手机 18767126105</a>
+            </nav>
+        </aside>
+
+        <main class="content">
+            
+            <div class="project-item">
+                <div class="project-number">01</div>
+                
+                <div class="img-container">
+                    <video id="myVideo" class="project-img" controls autoplay muted loop playsinline>
+                        <source src="./1.mp4" type="video/mp4">
+                    </video>
+                </div>
+
+                <div class="project-info">
+                    <h2 class="project-title">
+                        宫廷舞会<br>
+                        
+                        <span onclick="openModal('modal1')" style="
+                            display: inline-flex; 
+                            align-items: center; 
+                            margin-top: 12px;
+                            font-size: 0.85rem; 
+                            font-weight: 500; 
+                            color: #333; 
+                            background: #e0e0e0; 
+                            padding: 8px 14px; 
+                            border-radius: 6px; 
+                            cursor: pointer; 
+                            transition: all 0.2s ease;
+                            font-family: monospace;
+                            border: 1px solid rgba(0,0,0,0.05);
+                            letter-spacing: 0.5px;
+                        " 
+                        onmouseover="this.style.background='#1a1a1a'; this.style.color='#fff';" 
+                        onmouseout="this.style.background='#e0e0e0'; this.style.color='#333';">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 8px;">
+                                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                                <polyline points="14 2 14 8 20 8"></polyline>
+                                <line x1="16" y1="13" x2="8" y2="13"></line>
+                                <line x1="16" y1="17" x2="8" y2="17"></line>
+                                <polyline points="10 9 9 9 8 9"></polyline>
+                            </svg>
+                            VIEW PROMPT DATA
+                        </span>
+                    </h2>
+                </div>
+            </div>
+
+            <div class="project-item">
+                <div class="project-number">02</div>
+                <div class="img-container">
+                    <video class="project-img" controls autoplay muted loop playsinline>
+                        <source src="./2.mp4" type="video/mp4">
+                    </video>
+                </div>
+                <div class="project-info">
+                    <h2 class="project-title">Art Model<br>Evaluation</h2>
+                    <div class="project-tags">Data QA / Fine-tuning<br>2025</div>
+                </div>
+            </div>
+
+            <div class="project-item">
+                <div class="project-number">03</div>
+                
+                <div class="img-container">
+                    <video class="project-img" controls autoplay muted loop playsinline>
+                        <source src="./3.mp4" type="video/mp4">
+                    </video>
+                </div>
+
+                <div class="project-info">
+                    <h2 class="project-title">
+                        Dolly Zoom<br>
+                        
+                        <span onclick="openModal('modal3')" style="
+                            display: inline-flex; 
+                            align-items: center; 
+                            margin-top: 12px;
+                            font-size: 0.85rem; 
+                            font-weight: 500; 
+                            color: #333; 
+                            background: #e0e0e0; 
+                            padding: 8px 14px; 
+                            border-radius: 6px; 
+                            cursor: pointer; 
+                            transition: all 0.2s ease;
+                            font-family: monospace;
+                            border: 1px solid rgba(0,0,0,0.05);
+                            letter-spacing: 0.5px;
+                        " 
+                        onmouseover="this.style.background='#1a1a1a'; this.style.color='#fff';" 
+                        onmouseout="this.style.background='#e0e0e0'; this.style.color='#333';">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 8px;">
+                                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                                <polyline points="14 2 14 8 20 8"></polyline>
+                                <line x1="16" y1="13" x2="8" y2="13"></line>
+                                <line x1="16" y1="17" x2="8" y2="17"></line>
+                                <polyline points="10 9 9 9 8 9"></polyline>
+                            </svg>
+                            VIEW PROMPT DATA
+                        </span>
+                    </h2>
+                </div>
+            </div>
+            
+            <div style="height: 10vh;"></div>
+        </main>
+    </div>
+
+    <div id="modal1" class="modal-overlay" onclick="closeModal(event)">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeModal(event)">&times;</span>
+            <h3 style="font-family: 'Syne', sans-serif; margin-bottom: 1.5rem; font-size: 1.5rem; border-bottom: 1px solid #eee; padding-bottom: 1rem;">
+                宫廷舞会 · Prompt Data
+            </h3>
+            <div style="background: #f9f9f9; padding: 1.5rem; border-radius: 6px; line-height: 1.8; font-size: 0.9rem; color: #333; max-height: 60vh; overflow-y: auto; text-align: justify;">
+                <h4 style="margin-bottom: 1rem; color: #000; font-size: 1.1rem;">📽️ 剧情帧 (Image Prompts)</h4>
+                <p style="margin-bottom: 1rem;">
+                    <strong>第一帧：</strong>从左向右的横向马路，马车从左向右飞奔而过，马车在画面中心，写实主义摄影，远景全景俯瞰，镜头拉远，鸟瞰俯拍，营造出一种空旷壮丽的场景。
+                </p>
+                <p style="margin-bottom: 1rem;">
+                    <strong>第二帧：</strong>保持场景一致性，近景特写车窗内部坐着的欧洲贵妇侧脸，衣着华丽，戴着贵妇帽，神态高贵优雅。
+                </p>
+                <p style="margin-bottom: 1rem;">
+                    <strong>第三帧：</strong>保持风格一致性，从女人的视角看向马车车门，正面拍摄，车门作为背景框，远处是一个壮丽的豪华宫廷城堡，金色灯光从大门溢出，宾客着华服进入，氛围奢华、热闹，写实主义摄影。
+                </p>
+                <p style="margin-bottom: 1rem;">
+                    <strong>第四帧：</strong>保持风格一致性，欧洲宫廷舞会大厅，金色吊灯悬挂高空，宾客在舞池中旋转起舞，红地毯、镜面墙壁与烛光反射辉煌，气氛热烈，构图宏伟写实，写实电影风，烛光反射体积光，写实主义摄影。
+                </p>
+                <hr style="border: 0; border-top: 1px dashed #ccc; margin: 2rem 0;">
+                <h4 style="margin-bottom: 1rem; color: #000; font-size: 1.1rem;">🎬 视频生成 (Video Prompts)</h4>
+                <p style="margin-bottom: 1rem;">
+                    <strong>第一幕：</strong>手持镜头侧面跟随马车从左至右疾驰，镜头轻微抖动，风吹起尘土，光线从后方照射出轮廓光，镜头缓缓推进靠近车窗，马车内部，柔和光线照亮贵族女子侧脸，她抬手微微调整帽子，神态端庄高贵，画面写实、精致--motion 手持平移+推进，一镜到底镜头流畅，高角度横向滑轨 写实电影风，暖色夕阳逆光。
+                </p>
+                <p style="margin-bottom: 1rem;">
+                    <strong>第二幕：</strong>手持镜头镜头从车窗外推进进入车内，快速推进至贵族女子侧脸特写，人物微微转头望向镜头，神情温柔，镜头随之进行一个优美流畅的旋转，顺着女人的视线，透过打开的车门看向外部光亮的城堡大门，氛围热闹，宾客向城堡走去。
+                </p>
+                <p style="margin-bottom: 1rem;">
+                    <strong>第三幕：</strong>镜头从马车窗内开始，前景是车窗边框，透过窗户，画面聚焦在华丽的建筑和前方人群。镜头快速向前推进，逐渐穿过人群，视角略微抬升，越过那些盛装打扮的绅士淑女。当镜头即将抵达宫殿大门时，画面开始平移并缓慢摇摄。随着镜头穿过宏伟的拱门，画面逐渐向内拉近，越过门厅，最终稳定在图二所示的宽敞大厅内部。在大厅内，镜头以一个流畅的摇摄和缓慢的推拉相结合，展示出金碧辉煌的吊灯、镜面墙壁和在红毯上翩翩起舞的人群，完美呈现出奢华舞会的热闹景象。写实主义电影。
+                </p>
+                <p style="margin-bottom: 0;">
+                    <strong>第四幕：</strong>镜头低角度跟随舞步穿过人群后抬升，环绕舞池一圈，吊灯从头顶掠过，镜头缓慢上升到穹顶俯视整个宴会，人物动作缓慢优雅，手持环绕+上升，机位稳定滑升，写实电影风。
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal3" class="modal-overlay" onclick="closeModal(event)">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeModal(event)">&times;</span>
+            
+            <h3 style="font-family: 'Syne', sans-serif; margin-bottom: 1.5rem; font-size: 1.5rem; border-bottom: 1px solid #eee; padding-bottom: 1rem;">
+                希区柯克变焦 · Dolly Zoom
+            </h3>
+            
+            <div style="background: #f9f9f9; padding: 1.5rem; border-radius: 6px; line-height: 1.8; font-size: 0.9rem; color: #333; max-height: 60vh; overflow-y: auto; text-align: justify;">
+                
+                <h4 style="margin-bottom: 1rem; color: #000; font-size: 1.1rem;">💡 关键技巧 (Key Technique)</h4>
+                <p style="margin-bottom: 1rem; color: #555; background: rgba(0,0,0,0.03); padding: 10px; border-radius: 4px;">
+                    不要直接让 AI “做希区柯克变焦运镜”，而是拆成 AI 能理解的基础运镜语言。比如：<strong>固定镜头，保持主体大小不变，同时改变焦距和镜头位置</strong>。
+                </p>
+
+                <hr style="border: 0; border-top: 1px dashed #ccc; margin: 2rem 0;">
+
+                <h4 style="margin-bottom: 1rem; color: #000; font-size: 1.1rem;">🎨 文生图 (Text-to-Image)</h4>
+                <p style="margin-bottom: 1rem;">
+                    战场余烟中的女兵，满身尘土，背景燃烧的废墟，阳光穿透烟雾，面容坚毅，正面构图，直视镜头，史诗级战争氛围。写实主义摄影，电影级调色和布光。背景士兵奔跑、火光闪烁，灰尘与碎片在空中飞扬，写实史诗质感。
+                </p>
+
+                <h4 style="margin-bottom: 1rem; color: #000; font-size: 1.1rem;">🎬 图生视频 (Image-to-Video)</h4>
+                <p style="margin-bottom: 0;">
+                    镜头固定，女兵正面凝视镜头，面部细节清晰，背景保持动感。镜头迅速推进人物同时进行变焦拉远，保证女人主体大小位置不变，但背景优势关系发生明显变化，形成较强烈的移动变焦效果，制造空间错位与心理紧张感。身后士兵在奔跑、爆炸尘烟翻腾，火光闪烁，碎片与灰烬缓缓飘浮。
+                </p>
+
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <script src="https://unpkg.com/@studio-freight/lenis@1.0.29/dist/lenis.min.js"></script>
+
+    <script>
+        // --- 1. 物理弹窗逻辑 ---
+        function openModal(modalId) {
+            var modal = document.getElementById(modalId);
+            if(modal) {
+                modal.style.display = "flex"; 
+            } else {
+                alert("报错：找不到弹窗 ID -> " + modalId);
+            }
+        }
+
+        function closeModal(event) {
+            var modals = document.querySelectorAll('.modal-overlay');
+            modals.forEach(function(modal) {
+                if (event.target === modal || event.target.classList.contains('close-btn')) {
+                    modal.style.display = "none";
+                }
+            });
+        }
+
+        // --- 2. 动画效果 ---
+        try {
+            if(window.gsap && window.ScrollTrigger && window.Lenis) {
+                gsap.registerPlugin(ScrollTrigger);
+                const lenis = new Lenis({ duration: 1.5, smooth: true });
+                function raf(time) { lenis.raf(time); requestAnimationFrame(raf); }
+                requestAnimationFrame(raf);
+            }
+        } catch(e) {}
+    </script>
+</body>
+</html>
